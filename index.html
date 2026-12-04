@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-Do Planer</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#EFF2F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="To-Do">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<main class="wrap">
+
+  <!-- ===================== Aufnehmen ===================== -->
+  <section class="view on" id="v-aufnehmen">
+    <p class="datum" id="heute"></p>
+    <h1>Was steht an?</h1>
+    <p class="lead">Sprich einfach drauflos – alles, was du erledigen willst. Ich mache daraus eine Liste und einen Zeitplan.</p>
+
+    <div class="mic-box">
+      <button class="mic" id="mic" aria-label="Aufnahme starten">
+        <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V21h2.5a1 1 0 1 1 0 2h-7a1 1 0 1 1 0-2H11v-1.56a8 8 0 0 1-7-7.94 1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/></svg>
+      </button>
+      <p class="mic-status" id="mic-status">Tippen und sprechen</p>
+    </div>
+
+    <label class="sec" for="notiz">Deine Notiz</label>
+    <textarea id="notiz" rows="6" placeholder="z. B. „Morgen um 10 Uhr Zahnarzt anrufen, dann Wäsche waschen, Freitag dringend die Steuer machen, dauert zwei Stunden, und beim Rewe Milch, Eier und Brot holen.“"></textarea>
+    <p class="hint" id="kein-mic" hidden>Dein Browser unterstützt keine Spracherkennung. Nutze die Diktierfunktion deiner Tastatur (Mikrofon-Taste) – das klappt genauso gut.</p>
+
+    <div class="row">
+      <button class="btn primary grow" id="planen">Plan erstellen</button>
+      <button class="btn ghost" id="leeren" title="Notiz leeren">Leeren</button>
+    </div>
+    <p class="hint" id="modus-hinweis"></p>
+
+    <div class="tipps card">
+      <h3>So wird der Plan am besten</h3>
+      <ul>
+        <li><b>Wann:</b> „morgen“, „Freitag“, „am 12.12.“</li>
+        <li><b>Feste Uhrzeit:</b> „um 15 Uhr“ – wird genau so eingetragen</li>
+        <li><b>Dauer:</b> „dauert eine Stunde“ – sonst schätze ich</li>
+        <li><b>Wichtigkeit:</b> „dringend“, „wichtig“ oder „irgendwann“</li>
+        <li><b>Details:</b> einfach dazusagen, sie landen als Stichpunkte im Termin</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== Plan ===================== -->
+  <section class="view" id="v-plan">
+    <p class="datum">Dein Plan</p>
+    <h1 id="plan-titel">Noch nichts geplant</h1>
+    <p class="lead" id="zusammenfassung"></p>
+
+    <div class="card raised fragen" id="rueckfragen" hidden>
+      <h3>Rückfragen</h3>
+      <ul id="rueckfragen-liste"></ul>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="row wrap-row">
+      <button class="btn primary grow" id="alle-outlook">In Outlook eintragen</button>
+      <button class="btn" id="ics">.ics-Datei</button>
+      <button class="btn" id="neu-planen" title="Offene Aufgaben neu verteilen">Neu verteilen</button>
+    </div>
+
+    <div id="tage"></div>
+
+    <div class="leer card" id="plan-leer">
+      <p>Hier erscheint dein Plan, sobald du eine Notiz aufgenommen hast.</p>
+      <button class="btn primary" data-geh="aufnehmen">Notiz aufnehmen</button>
+    </div>
+
+    <div class="card raised" id="frage-box">
+      <h3>Frag den Assistenten</h3>
+      <p class="hint">z. B. „Was sollte ich heute zuerst machen?“ oder „Wie richte ich Outlook ein?“</p>
+      <div class="row">
+        <input id="frage" type="text" placeholder="Deine Frage …">
+        <button class="btn primary" id="frage-los">Fragen</button>
+      </div>
+      <div class="antwort" id="antwort" hidden></div>
+    </div>
+
+    <button class="btn ghost danger full" id="erledigte-weg">Erledigte entfernen</button>
+  </section>
+
+  <!-- ===================== Einstellungen ===================== -->
+  <section class="view" id="v-einst">
+    <p class="datum">Einstellungen</p>
+    <h1>Damit's passt</h1>
+    <p class="lead">Je mehr ich über deinen Tag weiß, desto besser wird der Plan. Alles bleibt auf diesem Gerät.</p>
+
+    <h2 class="sec">Dein Tag</h2>
+    <div class="group form">
+      <label>Tag beginnt <input type="time" data-e="tagStart"></label>
+      <label>Tag endet <input type="time" data-e="tagEnde"></label>
+      <label class="check">Mittagspause einplanen <input type="checkbox" data-e="pauseAn"></label>
+      <label>Pause von <input type="time" data-e="pauseStart"></label>
+      <label>Pause bis <input type="time" data-e="pauseEnde"></label>
+      <label>Puffer zwischen Aufgaben <select data-e="puffer"><option value="0">keiner</option><option value="5">5 Min</option><option value="10">10 Min</option><option value="15">15 Min</option><option value="30">30 Min</option></select></label>
+      <label class="check">Auch am Wochenende planen <input type="checkbox" data-e="wochenende"></label>
+      <label>Erinnerung vorher <select data-e="erinnerung"><option value="0">keine</option><option value="5">5 Min</option><option value="15">15 Min</option><option value="30">30 Min</option><option value="60">1 Std</option></select></label>
+    </div>
+
+    <h2 class="sec">KI-Auswertung (empfohlen)</h2>
+    <div class="group form">
+      <label class="stack">Claude API-Schlüssel
+        <input type="password" data-e="apiKey" placeholder="sk-ant-…" autocomplete="off">
+      </label>
+      <label class="stack">Über mich <span class="klein">(optional – hilft beim Schätzen)</span>
+        <textarea data-e="ueberMich" rows="3" placeholder="z. B. Student, arbeite Mo–Mi im Büro, Gym meist abends, Einkauf beim Rewe um die Ecke"></textarea>
+      </label>
+    </div>
+    <p class="hint">Ohne Schlüssel werte ich offline mit festen Regeln aus. Das klappt für einfache Sätze, die KI versteht aber auch lange, durcheinander gesprochene Notizen. Den Schlüssel bekommst du auf <b>platform.claude.com</b> → API Keys.</p>
+
+    <h2 class="sec">Outlook-Kalender</h2>
+    <div class="group form">
+      <label class="stack">Client-ID (Anwendungs-ID)
+        <input type="text" data-e="clientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off">
+      </label>
+      <label class="check">Bestehende Termine beim Planen berücksichtigen <input type="checkbox" data-e="outlookLesen"></label>
+      <label class="check">Nach dem Planen automatisch eintragen <input type="checkbox" data-e="autoOutlook"></label>
+    </div>
+    <div class="row">
+      <button class="btn grow" id="outlook-login">Mit Outlook verbinden</button>
+    </div>
+    <p class="hint" id="outlook-status"></p>
+    <p class="hint">Die Client-ID bekommst du einmalig über eine kostenlose App-Registrierung bei Microsoft – Schritt für Schritt in <a href="https://github.com/goerkem12586/todo-planer/blob/main/ANLEITUNG.md" target="_blank" rel="noopener">der Anleitung</a>. Die Weiterleitungs-URI dort ist: <code id="redirect-uri"></code></p>
+
+    <h2 class="sec">Daten</h2>
+    <div class="row wrap-row">
+      <button class="btn" id="export">Backup speichern</button>
+      <label class="btn">Backup laden<input type="file" id="import" accept="application/json" hidden></label>
+      <button class="btn ghost danger" id="alles-weg">Alles löschen</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bearbeiten-Dialog -->
+<dialog id="dlg">
+  <form method="dialog" id="dlg-form">
+    <h3>Aufgabe bearbeiten</h3>
+    <label class="stack">Titel <input name="titel" required></label>
+    <label class="stack">Stichpunkte <span class="klein">(eine Zeile pro Punkt)</span><textarea name="stichpunkte" rows="4"></textarea></label>
+    <div class="zwei">
+      <label class="stack">Tag <input type="date" name="tag"></label>
+      <label class="stack">Beginn <input type="time" name="start" step="300"></label>
+    </div>
+    <div class="zwei">
+      <label class="stack">Dauer (Min) <input type="number" name="dauer_minuten" min="5" step="5"></label>
+      <label class="stack">Priorität
+        <select name="prioritaet"><option value="hoch">hoch</option><option value="mittel">mittel</option><option value="niedrig">niedrig</option></select>
+      </label>
+    </div>
+    <label class="stack">Kategorie <input name="kategorie"></label>
+    <div class="row">
+      <button class="btn ghost danger" value="loeschen" formnovalidate>Löschen</button>
+      <span class="grow"></span>
+      <button class="btn ghost" value="abbrechen" formnovalidate>Abbrechen</button>
+      <button class="btn primary" value="speichern">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<nav class="tabbar">
+  <button class="tab on" data-geh="aufnehmen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V21a1 1 0 1 1-2 0v-1.56a8 8 0 0 1-7-7.94 1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/></svg>
+    Aufnehmen
+  </button>
+  <button class="tab" data-geh="plan">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2a1 1 0 0 1 1 1v1h6V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1ZM5 10v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8H5Zm3 2h3v3H8v-3Z"/></svg>
+    Plan <span class="badge" id="badge" hidden></span>
+  </button>
+  <button class="tab" data-geh="einst">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6a2 2 0 0 1 3.4 0l.6 1.1a2 2 0 0 0 2.2.9l1.2-.3a2 2 0 0 1 2.4 2.4l-.3 1.2a2 2 0 0 0 .9 2.2l1.1.6a2 2 0 0 1 0 3.4l-1.1.6a2 2 0 0 0-.9 2.2l.3 1.2a2 2 0 0 1-2.4 2.4l-1.2-.3a2 2 0 0 0-2.2.9l-.6 1.1a2 2 0 0 1-3.4 0l-.6-1.1a2 2 0 0 0-2.2-.9l-1.2.3a2 2 0 0 1-2.4-2.4l.3-1.2a2 2 0 0 0-.9-2.2l-1.1-.6a2 2 0 0 1 0-3.4l1.1-.6a2 2 0 0 0 .9-2.2l-.3-1.2A2 2 0 0 1 6.6 4.3l1.2.3a2 2 0 0 0 2.2-.9l.3-1.1ZM12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/></svg>
+    Einstellungen
+  </button>
+</nav>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
